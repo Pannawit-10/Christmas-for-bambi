@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="theme-color" content="#7F2430" />
+  <title>Christmas Mission for Bam 🎄✨</title>
+
+  <!-- Google Fonts: Mali (น่ารัก อบอุ่น) และ Prompt (อ่านง่าย สบายตา) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- พื้นหลังแสงโบเก้อบอุ่น -->
+  <div class="ambient-glow glow-1" aria-hidden="true"></div>
+  <div class="ambient-glow glow-2" aria-hidden="true"></div>
+
+  <!-- แคนวาสหิมะตกพื้นหลัง -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- แคนวาสพลุและ Confetti ฉลอง -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- สายไฟกระพริบคริสต์มาสด้านบน -->
+  <header class="lights-header" aria-hidden="true">
+    <svg class="lights-wire" viewBox="0 0 420 56" preserveAspectRatio="none">
+      <path
+        d="M -10,12 Q 55,42 115,18 T 235,22 T 355,16 T 430,24"
+        fill="none"
+        stroke="#4B382A"
+        stroke-width="2.2"
+        stroke-linecap="round"
+      />
+    </svg>
+    <div class="lights-row">
+      <span class="bulb bulb-gold" style="--y: 20px; --delay: 0s;"></span>
+      <span class="bulb bulb-red" style="--y: 28px; --delay: 0.4s;"></span>
+      <span class="bulb bulb-green" style="--y: 18px; --delay: 0.8s;"></span>
+      <span class="bulb bulb-cream" style="--y: 24px; --delay: 1.2s;"></span>
+      <span class="bulb bulb-red" style="--y: 27px; --delay: 0.25s;"></span>
+      <span class="bulb bulb-gold" style="--y: 19px; --delay: 0.65s;"></span>
+      <span class="bulb bulb-green" style="--y: 24px; --delay: 1.05s;"></span>
+      <span class="bulb bulb-cream" style="--y: 26px; --delay: 1.45s;"></span>
+    </div>
+  </header>
+
+  <!-- แถบ Progress Bar และปุ่มเปิด/ปิดเสียง -->
+  <div class="top-bar">
+    <div class="progress-pill is-hidden" id="progress-pill" aria-live="polite">
+      <span class="progress-label" id="progress-label">ด่าน 1 / 10</span>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <button
+      id="stage-skip-btn"
+      class="skip-stage-btn is-hidden"
+      type="button"
+      aria-label="ข้ามด่านนี้ไปด่านถัดไป"
+      title="ข้ามด่านนี้"
+    >
+      ข้ามด่าน ⏭
+    </button>
+
+    <button
+      id="sound-toggle"
+      class="sound-btn"
+      type="button"
+      aria-label="เปิดหรือปิดเสียงเพลงและเอฟเฟกต์"
+      aria-pressed="false"
+      title="เปิด/ปิดเสียง"
+    >
+      <span class="sound-icon" id="sound-icon" aria-hidden="true">🔇</span>
+      <span class="sound-text" id="sound-text">เสียง</span>
+      <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
+  </div>
+
+  <!-- พื้นที่หลักของแต่ละหน้า -->
+  <main class="app-stage">
+    <!-- =====================================================================
+         หน้าแรกใหม่ (Gift Cover Page — กดเปิดของขวัญเพื่อเข้าสู่แอนิเมชันเล่าเรื่อง)
+         ===================================================================== -->
+    <section id="screen-cover" class="screen is-active" aria-labelledby="cover-title">
+      <div class="card-panel cover-panel">
+        <div class="badge-pill">✦ Special Delivery • 25 Dec 2026 ✦</div>
+
+        <button
+          type="button"
+          id="cover-gift-btn"
+          class="cover-gift-btn"
+          aria-label="แตะที่กล่องของขวัญเพื่อเปิดดู"
+        >
+          <div class="cover-halo" aria-hidden="true"></div>
+          <svg viewBox="0 0 220 205" class="cover-svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="covBoxRed" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#BE3A4B" />
+                <stop offset="60%" stop-color="#8F2432" />
+                <stop offset="100%" stop-color="#6B1924" />
+              </linearGradient>
+              <linearGradient id="covLidRed" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#D4495A" />
+                <stop offset="100%" stop-color="#9A2937" />
+              </linearGradient>
+              <linearGradient id="covGold" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#D7A144" />
+                <stop offset="50%" stop-color="#FFF0BC" />
+                <stop offset="100%" stop-color="#C89135" />
+              </linearGradient>
+            </defs>
+
+            <!-- เงานุ่มใต้กล่อง -->
+            <ellipse cx="110" cy="182" rx="68" ry="11" fill="#7D5234" opacity="0.2" />
+
+            <!-- กล่องของขวัญหลัก (ตรึงตำแหน่งนอก ขยับดุ๊กดิ๊กด้านใน) -->
+            <g transform="translate(110, 114)">
+              <g class="cover-box-anim">
+                <!-- ตัวกล่อง -->
+                <rect x="-54" y="-22" width="108" height="86" rx="12" fill="url(#covBoxRed)" stroke="#EBC372" stroke-width="2" />
+                <!-- ริบบิ้นสีทองตั้งและนอน -->
+                <rect x="-11" y="-22" width="22" height="86" fill="url(#covGold)" />
+                <rect x="-54" y="14" width="108" height="16" fill="url(#covGold)" />
+
+                <!-- ฝากล่อง -->
+                <g class="cover-lid-anim">
+                  <rect x="-61" y="-44" width="122" height="27" rx="8" fill="url(#covLidRed)" stroke="#F4D388" stroke-width="2" />
+                  <rect x="-12" y="-44" width="24" height="27" fill="url(#covGold)" />
+                  <!-- โบว์สีทองใหญ่ด้านบน -->
+                  <path d="M 0,-44 C -14,-74 -44,-66 -32,-46 C -24,-38 -10,-42 0,-44 Z" fill="url(#covGold)" stroke="#A87420" stroke-width="1.5" />
+                  <path d="M 0,-44 C 14,-74 44,-66 32,-46 C 24,-38 10,-42 0,-44 Z" fill="url(#covGold)" stroke="#A87420" stroke-width="1.5" />
+                  <circle cx="0" cy="-45" r="9" fill="#FFF0BC" stroke="#B68027" stroke-width="2" />
+                </g>
+
+                <!-- ป้ายห้อยกระดาษครีม "To: Bam" แกว่งเบาๆ -->
+                <g transform="translate(26, -16)">
+                  <g class="cover-tag-anim">
+                    <line x1="0" y1="0" x2="10" y2="14" stroke="#F4D388" stroke-width="2" />
+                    <rect x="2" y="12" width="44" height="24" rx="5" fill="#FFF9EC" stroke="#D19D48" stroke-width="1.6" />
+                    <circle cx="9" cy="18" r="2.2" fill="#8F2432" />
+                    <text x="26" y="28" text-anchor="middle" font-size="10.5" font-weight="700" fill="#822430" font-family="Mali, Prompt, sans-serif">To: Bam</text>
+                  </g>
+                </g>
+              </g>
+            </g>
+
+            <!-- ประกายดาวรอบกล่อง -->
+            <text x="30" y="64" font-size="18" fill="#D4A359" class="twinkle-char">✦</text>
+            <text x="178" y="54" font-size="15" fill="#B23A48" class="twinkle-char d2">✨</text>
+            <text x="184" y="138" font-size="14" fill="#2D5A3D" class="twinkle-char d3">❄</text>
+            <text x="26" y="142" font-size="13" fill="#D4A359" class="twinkle-char d2">✧</text>
+          </svg>
+        </button>
+
+        <h1 id="cover-title" class="cover-title">
+          มีของขวัญส่งถึงแบม 🎁✨
+        </h1>
+        <p class="cover-desc">
+          คืนคริสต์มาสนี้ถึงเราจะยังไม่ได้เจอกัน<br />
+          แต่มีกล่องของขวัญพิเศษฝากมาให้... ลองเปิดดูสิ!
+        </p>
+
+        <button id="cover-open-btn" class="primary-btn btn-cover-open" type="button">
+          <span aria-hidden="true">🎁</span>
+          <span>เปิดของขวัญ</span>
+        </button>
+
+        <p class="tiny-note">แตะที่ปุ่มหรือแตะที่กล่องของขวัญได้เลย 🎄</p>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         หน้าเริ่มภารกิจ (Mission Landing Page — เข้าหลังจบแอนิเมชันเล่าเรื่อง)
+         ===================================================================== -->
+    <section id="screen-landing" class="screen" aria-labelledby="landing-title" aria-hidden="true">
+      <div class="card-panel landing-panel">
+        <div class="badge-pill">✦ Christmas Mission 2026 ✦</div>
+
+        <!--
+          ภาพประกอบต้นคริสต์มาสและกล่องของขวัญตรงกลาง
+          (แยก <g transform="translate(...)"> ด้านนอกออกจากแอนิเมชันด้านใน
+           เพื่อไม่ให้ CSS transform ไปทับตำแหน่งของกล่องและดาว)
+        -->
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 220 180" class="hero-svg">
+            <defs>
+              <radialGradient id="heroGlow" cx="50%" cy="50%" r="46%">
+                <stop offset="0%" stop-color="#F6D58E" stop-opacity="0.58" />
+                <stop offset="100%" stop-color="#F6D58E" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="treeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#3F7A53" />
+                <stop offset="100%" stop-color="#224A31" />
+              </linearGradient>
+              <linearGradient id="boxRed" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#B83B4A" />
+                <stop offset="100%" stop-color="#7F2430" />
+              </linearGradient>
+              <linearGradient id="boxGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#E7BA68" />
+                <stop offset="100%" stop-color="#C08834" />
+              </linearGradient>
+            </defs>
+
+            <!-- แสงวงกลมด้านหลังต้นไม้และเงาพื้น -->
+            <circle cx="110" cy="92" r="76" fill="url(#heroGlow)" />
+            <ellipse cx="110" cy="160" rx="80" ry="11" fill="#8C6244" opacity="0.18" />
+
+            <!-- ต้นคริสต์มาสอยู่ตรงกลางเป๊ะ (แกน x = 110) -->
+            <rect x="100" y="136" width="20" height="24" rx="4" fill="#6E462C" />
+            <path d="M 110,64 L 160,140 L 60,140 Z" fill="url(#treeGrad)" />
+            <path d="M 110,46 L 150,108 L 70,108 Z" fill="#356A48" />
+            <path d="M 110,29 L 138,77 L 82,77 Z" fill="#427C56" />
+
+            <!-- สายไฟสีทองประดับต้น -->
+            <path d="M 88,70 Q 110,80 132,68" fill="none" stroke="#F6D58E" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M 74,102 Q 110,115 146,100" fill="none" stroke="#F6D58E" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M 66,131 Q 110,145 154,129" fill="none" stroke="#F6D58E" stroke-width="2.5" stroke-linecap="round" />
+
+            <!-- ลูกบอลประดับ -->
+            <circle class="ornament-blink" cx="98" cy="74" r="4.6" fill="#C93B4B" />
+            <circle class="ornament-blink d2" cx="123" cy="68" r="4" fill="#F8E2A6" />
+            <circle class="ornament-blink d3" cx="89" cy="106" r="5" fill="#F8E2A6" />
+            <circle class="ornament-blink" cx="116" cy="102" r="4.6" fill="#C93B4B" />
+            <circle class="ornament-blink d2" cx="137" cy="103" r="4.2" fill="#D8A147" />
+            <circle class="ornament-blink d3" cx="82" cy="132" r="4.6" fill="#C93B4B" />
+            <circle class="ornament-blink" cx="130" cy="132" r="4.8" fill="#F8E2A6" />
+
+            <!-- ดาวสีทองบนยอดต้นไม้ (ตรึงตำแหน่งที่ 110, 26 ด้านนอก) -->
+            <g transform="translate(110, 26)">
+              <g class="hero-star-anim">
+                <path
+                  d="M 0,-13 L 3.8,-4.2 L 13,-3 L 6,3.4 L 8,12.5 L 0,7.8 L -8,12.5 L -6,3.4 L -13,-3 L -3.8,-4.2 Z"
+                  fill="#F3C969"
+                  stroke="#C98E2E"
+                  stroke-width="1.2"
+                />
+              </g>
+            </g>
+
+            <!-- กล่องของขวัญซ้าย (วางแนบพื้นเงาสมดุลที่ y=121..161) -->
+            <g transform="translate(46, 121)">
+              <g class="hero-gift-bob">
+                <rect x="0" y="9" width="40" height="31" rx="5" fill="url(#boxRed)" />
+                <rect x="-3" y="3" width="46" height="10" rx="3.5" fill="#C84252" />
+                <rect x="17" y="3" width="6" height="37" fill="#F3D08A" />
+                <path d="M 20,3 C 12,-6 4,-1 14,3 Z" fill="#F3D08A" />
+                <path d="M 20,3 C 28,-6 36,-1 26,3 Z" fill="#F3D08A" />
+              </g>
+            </g>
+
+            <!-- กล่องของขวัญขวา (วางแนบพื้นเงาสมดุลที่ y=128..161) -->
+            <g transform="translate(136, 128)">
+              <g class="hero-gift-bob d2">
+                <rect x="0" y="8" width="36" height="25" rx="4.5" fill="url(#boxGold)" />
+                <rect x="-3" y="3" width="42" height="9" rx="3" fill="#F0C87A" />
+                <rect x="15" y="3" width="6" height="30" fill="#8C2F39" />
+                <path d="M 18,3 C 11,-5 4,0 13,3 Z" fill="#8C2F39" />
+                <path d="M 18,3 C 25,-5 32,0 23,3 Z" fill="#8C2F39" />
+              </g>
+            </g>
+
+            <!-- ประกายดาวรอบๆ -->
+            <text x="34" y="56" font-size="16" fill="#D4A359" class="twinkle-char">✦</text>
+            <text x="176" y="50" font-size="14" fill="#B23A48" class="twinkle-char d2">✧</text>
+            <text x="180" y="96" font-size="12" fill="#2D5A3D" class="twinkle-char d3">❄</text>
+          </svg>
+        </div>
+
+        <h1 id="landing-title" class="landing-title">
+          Merry Christmas นะแบม 🎄✨
+        </h1>
+        <p class="landing-desc">
+          วันนี้ยังไม่ได้เจอกัน เลยมีภารกิจ 10 ด่านมาให้เล่น
+          ถ้าผ่านครบจะได้รับตั๋วพิเศษเอาไว้แลกของขวัญวันจันทร์นี้!
+        </p>
+
+        <!-- รายการด่านทั้ง 10 แบบกะทัดรัด -->
+        <div class="mission-chips" aria-label="รายการด่านทั้ง 10">
+          <span>1. รับของขวัญ</span>
+          <span>2. สลับกล่อง</span>
+          <span>3. จับคู่การ์ด</span>
+          <span>4. กระโดดหลบ</span>
+          <span>5. กดไฟต้นไม้</span>
+          <span>6. เคาะสโนว์แมน</span>
+          <span>7. หาตัวป่วน</span>
+          <span>8. ปลดล็อกทอง</span>
+          <span>9. ต่อชิ้นส่วนตั๋ว</span>
+          <span>10. แกะกล่อง</span>
+        </div>
+
+        <button id="start-btn" class="primary-btn" type="button">
+          <span>เริ่มภารกิจ 10 ด่าน</span>
+          <span aria-hidden="true">→</span>
+        </button>
+
+        <div class="landing-sub-row">
+          <button id="replay-opening-btn" class="ghost-btn btn-sm" type="button">
+            🎬 ดูเรื่องราวก่อนเริ่มอีกที
+          </button>
+        </div>
+
+        <p class="tiny-note">เปิดเสียงเบาๆ เพิ่มบรรยากาศคริสต์มาสได้นะ 🎵</p>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         ด่านที่ 1: Catch the Gifts (รับของขวัญหล่นจากฟ้า)
+         ===================================================================== -->
+    <section id="screen-game-1" class="screen" aria-labelledby="g1-title" aria-hidden="true">
+      <div class="card-panel game-panel">
+        <div class="stage-tag">ด่านที่ 1 / 10</div>
+        <h2 id="g1-title" class="game-title">รับของขวัญหล่นจากฟ้า 🎁</h2>
+        <p class="game-subtitle">ลากถุงเท้าซ้าย-ขวา รับของขวัญและดาวให้ครบ 10 ชิ้น (หลบถ่านและก้อนหิมะ!)</p>
+
+        <div class="hud-row">
+          <div class="hud-chip">
+            <span class="hud-k">รับได้</span>
+            <span class="hud-v" id="g1-score">0 / 10</span>
+          </div>
+          <div class="hud-chip hud-hearts" id="g1-hearts" aria-label="หัวใจคงเหลือ">
+            ♥ ♥ ♥
+          </div>
+        </div>
+
+        <div class="canvas-frame touch-lock" id="g1-frame">
+          <canvas id="g1-canvas" width="320" height="370"></canvas>
+          <div class="canvas-overlay" id="g1-overlay">
+            <p class="overlay-emoji" id="g1-overlay-emoji">🧦</p>
+            <p class="overlay-text" id="g1-overlay-text">ลากนิ้วซ้าย-ขวาบังคับถุงเท้าได้เลย!</p>
+            <button id="g1-action-btn" class="primary-btn btn-compact" type="button">เริ่มเล่นด่าน 1</button>
+          </div>
+        </div>
+        <p class="control-tip">👈 แตะค้างแล้วลากซ้าย-ขวาบนกรอบเกม 👉</p>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         ด่านที่ 2: Mystery Box Shuffle (ทั้ง 3 กล่องสีและลวดลายเหมือนกันเป๊ะ!)
+         ===================================================================== -->
+    <section id="screen-game-2" class="screen" aria-labelledby="g2-title" aria-hidden="true">
+      <div class="card-panel game-panel">
+        <div class="stage-tag">ด่านที่ 2 / 10</div>
+        <h2 id="g2-title" class="game-title">สลับกล่องหาตั๋วทอง 🎟️</h2>
+        <p class="game-subtitle">ทั้ง 3 กล่องหน้าตาเหมือนกันเป๊ะ! จ้องดีๆ แล้วตามหาตั๋วให้ครบ 3 รอบ</p>
+
+        <div class="hud-row">
+          <div class="hud-chip">
+            <span class="hud-k">รอบ</span>
+            <span class="hud-v" id="g2-round">1 / 3</span>
+          </div>
+          <div class="hud-chip hud-status" id="g2-speed-label">ความเร็ว: ชิลล์ๆ</div>
+        </div>
+
+        <div class="shuffle-status" id="g2-status" aria-live="polite">
+          กดปุ่มด้านล่างเพื่อดูตำแหน่งตั๋วสีทองก่อนเริ่มสลับ!
+        </div>
+
+        <div class="shuffle-arena" id="g2-arena">
+          <div class="shuffle-table-shadow" aria-hidden="true"></div>
+
+          <!-- กล่องทั้ง 3 ใบใช้สไตล์เดียวกันทุกประการ เพื่อไม่ให้เดาจากสี -->
+          <button class="gift-cup" data-box="0" type="button" aria-label="กล่องของขวัญ" disabled>
+            <div class="golden-ticket-peek" aria-hidden="true"><span>🎟️</span></div>
+            <div class="cup-lid"><span class="lid-bow"></span></div>
+            <div class="cup-body box-theme-uniform">
+              <span class="box-ribbon-v"></span>
+              <span class="box-ribbon-h"></span>
+            </div>
+          </button>
+
+          <button class="gift-cup" data-box="1" type="button" aria-label="กล่องของขวัญ" disabled>
+            <div class="golden-ticket-peek" aria-hidden="true"><span>🎟️</span></div>
+            <div class="cup-lid"><span class="lid-bow"></span></div>
+            <div class="cup-body box-theme-uniform">
+              <span class="box-ribbon-v"></span>
+              <span class="box-ribbon-h"></span>
+            </div>
+          </button>
+
+          <button class="gift-cup" data-box="2" type="button" aria-label="กล่องของขวัญ" disabled>
+            <div class="golden-ticket-peek" aria-hidden="true"><span>🎟️</span></div>
+            <div class="cup-lid"><span class="lid-bow"></span></div>
+            <div class="cup-body box-theme-uniform">
+              <span class="box-ribbon-v"></span>
+              <span class="box-ribbon-h"></span>
+            </div>
+          </button>
+        </div>
+
+        <div class="shuffle-controls">
+          <button id="g2-start-btn" class="primary-btn btn-compact" type="button">เริ่มสลับรอบที่ 1</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         ด่านที่ 3: Christmas Memory Match (จับคู่การ์ดคริสต์มาส)
+         ===================================================================== -->
+    <section id="screen-game-3" class="screen" aria-labelledby="g3-title" aria-hidden="true">
+      <div class="card-panel game-panel">
+        <div class="stage-tag">ด่านที่ 3 / 10</div>
+        <h2 id="g3-title" class="game-title">จับคู่การ์ดคริสต์มาส ❄️</h2>
+        <p class="game-subtitle">เปิดการ์ดจับคู่ให้ครบทั้ง 6 คู่นะ!</p>
+
+        <div class="hud-row">
+          <div class="hud-chip">
+            <span class="hud-k">จับคู่ได้</span>
+            <span class="hud-v" id="g3-pairs">0 / 6</span>
+          </div>
+          <div class="hud-chip">
+            <span class="hud-k">เปิดไป</span>
+            <span class="hud-v" id="g3-moves">0 ครั้ง</span>
+          </div>
+        </div>
+
+        <div class="memory-grid" id="g3-grid" aria-label="กระดานเกมจับคู่การ์ด 12 ใบ"></div>
+
+        <button id="g3-reset-btn" class="ghost-btn btn-mt" type="button">↻ สับไพ่เริ่มใหม่</button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         ด่านที่ 4: Winter Jump (กระโดดข้ามสิ่งกีดขวาง)
+         ===================================================================== -->
+    <section id="screen-game-4" class="screen" aria-labelledby="g4-title" aria-hidden="true">
+      <div class="card-panel game-panel">
+        <div class="stage-tag">ด่านที่ 4 / 10</div>
+        <h2 id="g4-title" class="game-title">กระโดดหลบหิมะ ☃️</h2>
+        <p class="game-subtitle">แตะหน้าจอเพื่อกระโดดข้ามตุ๊กตาหิมะและกองของขวัญให้อยู่ครบ 15 วิ!</p>
+
+        <div class="hud-row">
+          <div class="hud-chip">
+            <span class="hud-k">เวลาที่เหลือ</span>
+            <span class="hud-v" id="g4-timer">15.0 วิ</span>
+          </div>
+          <div class="hud-chip hud-status" id="g4-status">พร้อมกระโดด!</div>
+        </div>
+
+        <div class="runner-progress-track" aria-hidden="true">
+          <div class="runner-progress-fill" id="g4-progress"></div>
+        </div>
+
+        <div class="canvas-frame runner-frame touch-lock" id="g4-frame">
+          <canvas id="g4-canvas" width="360" height="230"></canvas>
+          <div class="canvas-overlay" id="g4-overlay">
+            <p class="overlay-emoji" id="g4-overlay-emoji">🍪</p>
+            <p class="overlay-text" id="g4-overlay-text">แตะที่หน้าจอเพื่อกระโดดข้ามสิ่งกีดขวาง</p>
+            <button id="g4-action-btn" class="primary-btn btn-compact" type="button">เริ่มวิ่งด่าน 4</button>
+          </div>
+        </div>
+        <p class="control-tip">👆 แตะตรงไหนก็ได้บนกรอบเกม (หรือปุ่ม Space) เพื่อกระโดด</p>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         ด่านที่ 5: Light Up the Tree (Simon Says กดไฟต้นคริสต์มาสตามลำดับ)
+         ===================================================================== -->
+    <section id="screen-game-5" class="screen" aria-labelledby="g5-title" aria-hidden="true">
+      <div class="card-panel game-panel">
+        <div class="stage-tag">ด่านที่ 5 / 10</div>
+        <h2 id="g5-title" class="game-title">กดไฟต้นคริสต์มาส 💡</h2>
+        <p class="game-subtitle">จำจังหวะไฟที่กะพริบแล้วแตะตามให้ครบ 3 รอบ (3, 4, 5 จังหวะ)!</p>
+
+        <div class="hud-row">
+          <div class="hud-chip">
+            <span class="hud-k">รอบ</span>
+            <span class="hud-v" id="g5-round">1 / 3</span>
+          </div>
+          <div class="hud-chip hud-status" id="g5-progress">0 / 3 จังหวะ</div>
+        </div>
+
+        <div class="shuffle-status" id="g5-status" aria-live="polite">
+          กดปุ่มเริ่มเพื่อดูลำดับไฟบนต้นคริสต์มาสนะ ✨
+        </div>
+
+        <div class="simon-stage" id="g5-stage">
+          <div class="simon-tree-glow" aria-hidden="true"></div>
+
+          <!-- ต้นคริสต์มาสพื้นหลัง -->
+          <svg viewBox="0 0 240 250" class="simon-tree-svg" aria-hidden="true">
+            <ellipse cx="120" cy="230" rx="76" ry="12" fill="#8C6244" opacity="0.18" />
+            <rect x="106" y="200" width="28" height="30" rx="5" fill="#6B442A" />
+            <path d="M 120,86 L 204,206 L 36,206 Z" fill="#234F33" />
+            <path d="M 120,56 L 186,154 L 54,154 Z" fill="#2F6642" />
+            <path d="M 120,28 L 164,104 L 76,104 Z" fill="#3C7B52" />
+            <!-- เส้นสายไฟสีทองพันรอบต้น -->
+            <path d="M 88,92 Q 120,108 152,92" fill="none" stroke="#F4D38E" stroke-width="2.5" opacity="0.7" />
+            <path d="M 68,142 Q 120,164 172,142" fill="none" stroke="#F4D38E" stroke-width="2.5" opacity="0.7" />
+            <path d="M 50,192 Q 120,214 190,192" fill="none" stroke="#F4D38E" stroke-width="2.5" opacity="0.7" />
+            <!-- ดาวยอดต้น -->
+            <path
+              class="simon-top-star"
+              d="M 120,12 L 125,24 L 138,25 L 128,33 L 131,46 L 120,39 L 109,46 L 112,33 L 102,25 L 115,24 Z"
+              fill="#F3C969"
+              stroke="#C58B27"
+              stroke-width="1.4"
+            />
+          </svg>
+
+          <!-- ปุ่มหลอดไฟ 4 สีบนต้นคริสต์มาส (แตะง่ายพอดีนิ้ว) -->
+          <button type="button" class="tree-bulb bulb-btn-red" data-color="0" aria-label="ไฟสีแดง" disabled>
+            <span>แดง</span>
+          </button>
+          <button type="button" class="tree-bulb bulb-btn-gold" data-color="1" aria-label="ไฟสีทอง" disabled>
+            <span>ทอง</span>
+          </button>
+          <button type="button" class="tree-bulb bulb-btn-green" data-color="2" aria-label="ไฟสีเขียว" disabled>
+            <span>เขียว</span>
+          </button>
+          <button type="button" class="tree-bulb bulb-btn-blue" data-color="3" aria-label="ไฟสีฟ้า" disabled>
+            <span>ฟ้า</span>
+          </button>
+        </div>
+
+        <button id="g5-start-btn" class="primary-btn btn-compact" type="button">เริ่มดูลำดับไฟ</button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         ด่านที่ 6: Whack-a-Snowman (เคาะสโนว์แมนซนในปล่องไฟ 6 ช่อง)
+         ===================================================================== -->
+    <section id="screen-game-6" class="screen" aria-labelledby="g6-title" aria-hidden="true">
+      <div class="card-panel game-panel">
+        <div class="stage-tag">ด่านที่ 6 / 10</div>
+        <h2 id="g6-title" class="game-title">เคาะสโนว์แมนซน ⛄</h2>
+        <p class="game-subtitle">แตะตุ๊กตาหิมะให้ครบ 10 ตัวใน 20 วิ (อย่าแตะโดนกล่องของขวัญนะ!)</p>
+
+        <div class="hud-row">
+          <div class="hud-chip">
+            <span class="hud-k">แตะได้</span>
+            <span class="hud-v" id="g6-score">0 / 10</span>
+          </div>
+          <div class="hud-chip">
+            <span class="hud-k">เวลา</span>
+            <span class="hud-v" id="g6-timer">20.0 วิ</span>
+          </div>
+        </div>
+
+        <div class="chimney-wrap" id="g6-wrap">
+          <div class="chimney-grid" id="g6-grid" aria-label="ปล่องไฟ 6 ช่อง">
+            <!-- JS สร้างปล่องไฟ 6 ช่องที่นี่ -->
+          </div>
+          <div class="canvas-overlay" id="g6-overlay">
+            <p class="overlay-emoji" id="g6-overlay-emoji">⛄</p>
+            <p class="overlay-text" id="g6-overlay-text">รีบแตะตุ๊กตาหิมะ 10 ตัว! ถ้าโดนกล่องของขวัญจะโดนหัก 1 คะแนนนะ</p>
+            <button id="g6-action-btn" class="primary-btn btn-compact" type="button">เริ่มเล่นด่าน 6</button>
+          </div>
+        </div>
+        <p class="control-tip" id="g6-tip">⛄ ตุ๊กตาหิมะ +1  •  🎁 กล่องของขวัญ -1</p>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         ด่านที่ 7: Spot the Odd One Out (หาตัวป่วนคริสต์มาส 3 รอบ)
+         ===================================================================== -->
+    <section id="screen-game-7" class="screen" aria-labelledby="g7-title" aria-hidden="true">
+      <div class="card-panel game-panel">
+        <div class="stage-tag">ด่านที่ 7 / 10</div>
+        <h2 id="g7-title" class="game-title">หาตัวป่วนคริสต์มาส 🔍</h2>
+        <p class="game-subtitle">มี 1 ช่องที่แตกต่างจากพวก! แตะหาให้เจอครบทั้ง 3 รอบนะ</p>
+
+        <div class="hud-row">
+          <div class="hud-chip">
+            <span class="hud-k">รอบ</span>
+            <span class="hud-v" id="g7-round">1 / 3</span>
+          </div>
+          <div class="hud-chip hud-status" id="g7-size-label">ตาราง 3 × 3</div>
+        </div>
+
+        <div class="shuffle-status" id="g7-status" aria-live="polite">
+          รอบที่ 1: มองหาต้นสนที่แอบเนียนอยู่ในดงต้นคริสต์มาส! 🌲
+        </div>
+
+        <div class="odd-board-wrap" id="g7-wrap">
+          <div class="odd-grid grid-3" id="g7-grid" aria-label="กระดานเกมหาตัวป่วนคริสต์มาส"></div>
+        </div>
+
+        <p class="control-tip">👀 สังเกตดีๆ นะ มีตัวป่วนซ่อนอยู่แค่ 1 ช่องเท่านั้น!</p>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         ด่านที่ 8: Golden Lock Timing (กดจังหวะปลดล็อกแม่กุญแจทอง 3 ชั้น)
+         ===================================================================== -->
+    <section id="screen-game-8" class="screen" aria-labelledby="g8-title" aria-hidden="true">
+      <div class="card-panel game-panel">
+        <div class="stage-tag">ด่านที่ 8 / 10</div>
+        <h2 id="g8-title" class="game-title">ปลดล็อกแม่กุญแจทอง 🔐</h2>
+        <p class="game-subtitle">แตะหยุดตัวชี้ให้ตรงโซนสีทองตรงกลางให้ครบ 3 ชั้น!</p>
+
+        <div class="hud-row">
+          <div class="hud-chip">
+            <span class="hud-k">ปลดล็อก</span>
+            <span class="hud-v" id="g8-locks">0 / 3 ชั้น</span>
+          </div>
+          <div class="hud-chip hud-status" id="g8-speed-label">ชั้นที่ 1: สบายๆ</div>
+        </div>
+
+        <div class="shuffle-status" id="g8-status" aria-live="polite">
+          แตะปุ่ม "ปลดล็อก!" หรือแตะบนหน้าจอให้ตรงโซนสีทอง ✨
+        </div>
+
+        <!-- พื้นที่แม่กุญแจ + แถบเกจ (แตะตรงไหนก็ได้ในกรอบนี้เพื่อปลดล็อก!) -->
+        <div class="lock-arena touch-lock" id="g8-arena">
+          <div class="lock-pins" id="g8-pins" aria-label="สถานะล็อก 3 ชั้น">
+            <span class="lock-pin" data-pin="0">🔒</span>
+            <span class="lock-pin" data-pin="1">🔒</span>
+            <span class="lock-pin" data-pin="2">🔒</span>
+          </div>
+
+          <div class="padlock-wrap" id="g8-padlock" aria-hidden="true">
+            <svg viewBox="0 0 140 150" class="padlock-svg">
+              <defs>
+                <linearGradient id="goldBody" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FCE4A0" />
+                  <stop offset="48%" stop-color="#DBA03E" />
+                  <stop offset="100%" stop-color="#A66D19" />
+                </linearGradient>
+                <linearGradient id="shackleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#C99235" />
+                  <stop offset="50%" stop-color="#FFF0C2" />
+                  <stop offset="100%" stop-color="#9A671A" />
+                </linearGradient>
+              </defs>
+              <!-- ห่วงแม่กุญแจ (จะเด้งเปิดออกตอนผ่านครบ 3 ชั้น!) -->
+              <g class="padlock-shackle">
+                <path
+                  d="M 42,70 L 42,46 A 28,28 0 0 1 98,46 L 98,70"
+                  fill="none"
+                  stroke="url(#shackleGrad)"
+                  stroke-width="14"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M 42,70 L 42,46 A 28,28 0 0 1 98,46 L 98,70"
+                  fill="none"
+                  stroke="#7D5112"
+                  stroke-width="2"
+                  opacity="0.35"
+                />
+              </g>
+              <!-- ตัวแม่กุญแจสีทอง -->
+              <rect x="24" y="64" width="92" height="74" rx="16" fill="url(#goldBody)" stroke="#8F5D14" stroke-width="2.5" />
+              <rect x="31" y="71" width="78" height="60" rx="11" fill="none" stroke="rgba(255,250,232,0.55)" stroke-width="1.6" />
+              <!-- รูกุญแจ -->
+              <circle cx="70" cy="96" r="10" fill="#5A3313" />
+              <path d="M 66,102 L 74,102 L 77,119 L 63,119 Z" fill="#5A3313" />
+              <!-- ประกายวิ้งบนแม่กุญแจ -->
+              <path d="M 40,78 L 46,78 L 46,90" fill="none" stroke="#FFF8DC" stroke-width="3" stroke-linecap="round" opacity="0.6" />
+            </svg>
+          </div>
+
+          <!-- แถบเกจจังหวะ -->
+          <div class="timing-track" id="g8-track">
+            <div class="timing-zone" id="g8-zone">
+              <span class="timing-center-mark"></span>
+            </div>
+            <div class="timing-pointer" id="g8-pointer"></div>
+          </div>
+        </div>
+
+        <button id="g8-unlock-btn" class="primary-btn btn-gold" type="button">
+          <span>🔓 ปลดล็อก!</span>
+        </button>
+        <p class="control-tip">👆 แตะปุ่ม "ปลดล็อก!" หรือแตะตรงกรอบแม่กุญแจ (หรือปุ่ม Space) ก็ได้</p>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         ด่านที่ 9: Ticket Swap Puzzle (ต่อชิ้นส่วนตั๋ว 3x3)
+         ===================================================================== -->
+    <section id="screen-game-9" class="screen" aria-labelledby="g9-title" aria-hidden="true">
+      <div class="card-panel game-panel">
+        <div class="stage-tag">ด่านที่ 9 / 10</div>
+        <h2 id="g9-title" class="game-title">ต่อชิ้นส่วนตั๋วปริศนา 🧩</h2>
+        <p class="game-subtitle">แตะช่องที่ 1 แล้วแตะช่องที่ 2 เพื่อสลับตำแหน่ง เรียงตั๋วให้กลับมาสมบูรณ์!</p>
+
+        <div class="hud-row">
+          <div class="hud-chip">
+            <span class="hud-k">ถูกตำแหน่ง</span>
+            <span class="hud-v" id="g9-correct">0 / 9</span>
+          </div>
+          <div class="hud-chip">
+            <span class="hud-k">สลับไป</span>
+            <span class="hud-v" id="g9-swaps">0 ครั้ง</span>
+          </div>
+        </div>
+
+        <div class="puzzle-board-wrap" id="g9-wrap">
+          <div class="puzzle-grid" id="g9-grid" aria-label="กระดานต่อชิ้นส่วนตั๋ว 3x3"></div>
+        </div>
+
+        <div class="puzzle-actions">
+          <button id="g9-shuffle-btn" class="ghost-btn" type="button">↻ สลับชิ้นส่วนใหม่</button>
+        </div>
+        <p class="control-tip">💡 แตะ 2 ช่องเพื่อสลับกัน — ช่องที่เลือกจะมีกรอบสีทองขึ้น</p>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         ด่านที่ 10: Tap to Unwrap (รัวแตะแกะกล่องของขวัญใหญ่)
+         ===================================================================== -->
+    <section id="screen-game-10" class="screen" aria-labelledby="g10-title" aria-hidden="true">
+      <div class="card-panel game-panel unwrap-panel">
+        <div class="stage-tag">ด่านที่ 10 / 10 — ด่านสุดท้าย!</div>
+        <h2 id="g10-title" class="game-title">รัวแตะแกะกล่องเลย! 🎁</h2>
+        <p class="game-subtitle">รัวแตะที่กล่องของขวัญจนเกจเต็ม 100% เพื่อเปิดรับตั๋วแลกของขวัญ!</p>
+
+        <div class="unwrap-gauge">
+          <div class="unwrap-gauge-top">
+            <span id="g10-layer-label">โบว์ยังแน่นอยู่เลย แตะรัวๆ!</span>
+            <span class="unwrap-pct" id="g10-pct">0%</span>
+          </div>
+          <div class="unwrap-bar-track">
+            <div class="unwrap-bar-fill" id="g10-fill"></div>
+          </div>
+        </div>
+
+        <div class="unwrap-arena" id="g10-arena">
+          <div class="unwrap-particles" id="g10-particles" aria-hidden="true"></div>
+          <div class="unwrap-rays" id="g10-rays" aria-hidden="true"></div>
+
+          <button type="button" class="big-gift-btn touch-lock" id="g10-gift-btn" aria-label="แตะเพื่อแกะกล่องของขวัญ">
+            <div class="big-gift-box" id="g10-box">
+              <!-- แสงสีทองพุ่งออกจากใต้ฝาเมื่อใกล้เปิด -->
+              <div class="lid-glow" aria-hidden="true"></div>
+
+              <!-- ฝาและโบว์ชั้นที่ 3 (หลุดที่ 90%) -->
+              <div class="big-gift-lid" id="g10-lid">
+                <div class="lid-stripe"></div>
+              </div>
+              <div class="ribbon-layer layer-bow" id="g10-layer-bow" aria-hidden="true">
+                <span class="big-bow-l"></span>
+                <span class="big-bow-r"></span>
+                <span class="big-bow-c"></span>
+              </div>
+
+              <!-- ตัวกล่อง -->
+              <div class="big-gift-body">
+                <!-- ชั้นที่ 1: โบว์ไขว้ด้านนอก + ป้ายดาว (หลุดที่ 30%) -->
+                <div class="ribbon-layer layer-outer" id="g10-layer-outer" aria-hidden="true">
+                  <span class="stripe-diag d1"></span>
+                  <span class="stripe-diag d2"></span>
+                  <span class="star-seal">✦</span>
+                </div>
+                <!-- ชั้นที่ 2: ริบบิ้นคาดกลาง (หลุดที่ 60%) -->
+                <div class="ribbon-layer layer-band" id="g10-layer-band" aria-hidden="true">
+                  <span class="band-v"></span>
+                  <span class="band-h"></span>
+                </div>
+                <span class="gift-question" aria-hidden="true">?</span>
+              </div>
+            </div>
+          </button>
+        </div>
+
+        <p class="control-tip" id="g10-taps">แตะแล้ว 0 / 28 ครั้ง — แตะรัวๆ ได้เลย! ✨</p>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         หน้าคั่นแสดงความยินดีหลังผ่านแต่ละด่าน (Interstitial)
+         ===================================================================== -->
+    <section id="screen-clear" class="screen" aria-labelledby="clear-title" aria-hidden="true">
+      <div class="card-panel clear-panel">
+        <div class="clear-burst" id="clear-emoji" aria-hidden="true">🎉</div>
+        <p class="clear-badge" id="clear-badge">ผ่านด่านที่ 1 / 10 แล้ว!</p>
+        <h2 id="clear-title" class="clear-title">เก่งมากเลยแบม!</h2>
+        <p class="clear-desc" id="clear-desc">ไปลุยด่านต่อไปกันเลย ✨</p>
+        <button id="next-stage-btn" class="primary-btn" type="button">
+          <span id="next-stage-label">ไปด่านที่ 2 →</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         หน้าสรุปรางวัล: ตั๋วแลกรับของขวัญปริศนา (Mystery Gift Voucher)
+         ===================================================================== -->
+    <section id="screen-voucher" class="screen" aria-labelledby="voucher-heading" aria-hidden="true">
+      <div class="voucher-intro">
+        <div class="badge-pill badge-gold">✦ ปลดล็อกครบทั้ง 10 ด่านแล้ว! ✦</div>
+        <h2 id="voucher-heading" class="voucher-page-title">
+          ยินดีด้วยนะแบม! 🎉
+        </h2>
+      </div>
+
+      <!-- ตัวตั๋วสไตล์ Boarding Pass / Concert Ticket -->
+      <article class="ticket" id="ticket-element" aria-label="ตั๋วแลกรับของขวัญปริศนา">
+        <div class="ticket-header">
+          <div class="ticket-header-top">
+            <span class="ticket-brand">CHRISTMAS MYSTERY VOUCHER</span>
+            <span class="ticket-stub-badge">SPECIAL PASS</span>
+          </div>
+          <div class="ticket-header-sub">
+            <span>🎄 MERRY CHRISTMAS 2026</span>
+            <span>NO. BAM-2812</span>
+          </div>
+        </div>
+
+        <div class="ticket-body">
+          <div class="ticket-row-grid">
+            <div class="ticket-field">
+              <span class="field-label">สำหรับ (TO)</span>
+              <span class="field-value field-name" id="t-recipient">แบม (Bam)</span>
+            </div>
+            <div class="ticket-field field-right">
+              <span class="field-label">สถานะ (STATUS)</span>
+              <span class="field-value field-status">✓ ผ่านครบ 10/10</span>
+            </div>
+          </div>
+
+          <div class="ticket-field ticket-prize-box">
+            <span class="field-label">ของรางวัล (PRIZE)</span>
+            <span class="field-value field-prize" id="t-prize">??? (ความลับ รอเฉลยวันจันทร์!)</span>
+          </div>
+
+          <div class="ticket-field">
+            <span class="field-label">วันแลกรับ (REDEEM DATE)</span>
+            <span class="field-value field-date" id="t-date">วันจันทร์ที่ 28 ธันวาคม 2026</span>
+          </div>
+        </div>
+
+        <!-- รอยปรุ + รอยบากข้างตั๋ว -->
+        <div class="ticket-perforation" aria-hidden="true">
+          <span class="notch notch-l"></span>
+          <span class="dash-line"></span>
+          <span class="notch notch-r"></span>
+        </div>
+
+        <!-- ส่วนหางตั๋ว: ข้อความอวยพร + บาร์โค้ด -->
+        <div class="ticket-footer">
+          <p class="ticket-wish" id="t-wish">
+            ขอให้คริสต์มาสปีนี้เป็นวันที่อบอุ่นและมีแต่รอยยิ้มนะแบม
+            รอรับของขวัญปริศนาวันจันทร์นี้ได้เลย 🎄✨
+          </p>
+
+          <!-- แถบตั๋วขูดสีทอง: ขูดออกแล้วจะเจอปุ่มลับด้านใน! -->
+          <div class="scratch-wrap">
+            <div class="scratch-box" id="scratch-box">
+              <button
+                id="secret-pet-btn"
+                class="secret-reveal-btn"
+                type="button"
+                disabled
+              >
+                <span>รู้นะว่าอยากรู้แล้ว ✨</span>
+              </button>
+              <canvas
+                id="scratch-canvas"
+                class="scratch-canvas touch-lock"
+                aria-label="ใช้นิ้วถูขูดแถบสีทองเพื่อเปิดปุ่มลับ"
+              ></canvas>
+            </div>
+            <p class="scratch-hint" id="scratch-hint">👆 ลองใช้นิ้วถูขูดแถบสีทองด้านบนสิ!</p>
+          </div>
+        </div>
+      </article>
+
+      <p class="screenshot-note">
+        แคปหน้าจอนี้ไว้เป็นหลักฐานแลกของขวัญวันจันทร์นะ 🎁
+      </p>
+
+      <div class="voucher-actions">
+        <button id="save-ticket-btn" class="primary-btn btn-gold" type="button">
+          <span>📥 บันทึกตั๋วเป็นรูปภาพ</span>
+        </button>
+        <div class="voucher-sub-actions">
+          <button id="replay-cutscene-btn" class="secondary-btn" type="button">🎬 ดูฉากฝัน 3D อีกที</button>
+          <button id="fireworks-btn" class="secondary-btn" type="button">🎉 จุดพลุฉลองอีกที</button>
+          <button id="replay-all-btn" class="ghost-btn" type="button">↺ เล่นใหม่อีกรอบ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         หน้าลับพิเศษ: บ้านเลี้ยงน้องกวาง 3 มิติ (เลี้ยงจากตัวน้อยจนโตเต็มวัย!)
+         ===================================================================== -->
+    <section id="screen-pet" class="screen" aria-labelledby="pet-room-title" aria-hidden="true">
+      <div class="card-panel pet-panel">
+        <div class="pet-top-row">
+          <button id="pet-back-btn" class="pet-mini-btn" type="button">← กลับดูตั๋ว</button>
+          <span class="pet-stage-badge" id="pet-stage-badge">ขั้น 1/4: ลูกกวางน้อย</span>
+          <button id="pet-reset-btn" class="pet-mini-btn" type="button" title="เริ่มเลี้ยงจากตัวน้อยใหม่">↺ รีเซ็ต</button>
+        </div>
+
+        <h2 id="pet-room-title" class="pet-title">บ้านน้องกวางของแบม 🎄✨</h2>
+
+        <!-- แถบการเติบโต (Growth XP Bar) -->
+        <div class="pet-growth-wrap">
+          <div class="pet-growth-meta">
+            <span id="pet-growth-label">ดูแลน้องเพื่อเติบโต!</span>
+            <span id="pet-xp-text" class="pet-xp-text">0 / 35 XP</span>
+          </div>
+          <div class="pet-growth-track">
+            <div class="pet-growth-fill" id="pet-xp-fill"></div>
+          </div>
+        </div>
+
+        <!-- เวทีเลี้ยงกวาง 3D แบบ Interactive (หมุนดูรอบตัว + แตะตัวน้องเพื่อลูบได้) -->
+        <div class="pet-3d-frame touch-lock" id="pet-3d-frame">
+          <div class="pet-3d-host" id="pet-3d-host"></div>
+          <div class="pet-bubble" id="pet-bubble" aria-live="polite">
+            งื๊อ~ สวัสดีนะแบม! ลองให้อาหารหรือลูบหัวน้องหน่อยสิ 🤎
+          </div>
+          <div class="pet-drag-hint" aria-hidden="true">↔ ลากหมุนดูรอบตัวได้ • แตะตัวน้องเพื่อลูบ</div>
+        </div>
+
+        <!-- ค่าพลัง 3 อย่าง (อิ่ม / ขนนุ่ม / ความสุข) -->
+        <div class="pet-stats-row">
+          <div class="pet-stat-chip">
+            <span class="pet-stat-lbl">🍎 อิ่ม</span>
+            <div class="pet-stat-bar"><i id="pet-stat-hunger" style="width: 70%;"></i></div>
+          </div>
+          <div class="pet-stat-chip">
+            <span class="pet-stat-lbl">🪮 ขนนุ่ม</span>
+            <div class="pet-stat-bar"><i id="pet-stat-clean" style="width: 70%;"></i></div>
+          </div>
+          <div class="pet-stat-chip">
+            <span class="pet-stat-lbl">💖 ความสุข</span>
+            <div class="pet-stat-bar"><i id="pet-stat-happy" style="width: 75%;"></i></div>
+          </div>
+        </div>
+
+        <!-- ปุ่มดูแล 4 ท่าทาง (พร้อมอนิเมชัน 3 มิติเฉพาะทุกปุ่ม!) -->
+        <div class="pet-actions-grid">
+          <button id="pet-btn-feed" class="pet-action-btn act-feed" type="button">
+            <span class="act-emoji" aria-hidden="true">🥕</span>
+            <span class="act-name">ให้อาหาร</span>
+          </button>
+          <button id="pet-btn-brush" class="pet-action-btn act-brush" type="button">
+            <span class="act-emoji" aria-hidden="true">🪮</span>
+            <span class="act-name">หวีขน</span>
+          </button>
+          <button id="pet-btn-pet" class="pet-action-btn act-pet" type="button">
+            <span class="act-emoji" aria-hidden="true">🤍</span>
+            <span class="act-name">ลูบตัว</span>
+          </button>
+          <button id="pet-btn-dance" class="pet-action-btn act-dance" type="button">
+            <span class="act-emoji" aria-hidden="true">💃</span>
+            <span class="act-name">เต้นโชว์</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       แอนิเมชันเล่าเรื่องเปิดกล่องของขวัญก่อนเข้าหน้าเริ่มภารกิจ (Three.js 3D POV)
+       ===================================================================== -->
+  <div id="opening-overlay" class="intro-cutscene-overlay opening-overlay" aria-hidden="true">
+    <div id="opening-canvas-host" class="cutscene-canvas-host"></div>
+    <div id="opening-flash" class="cutscene-flash" aria-hidden="true"></div>
+
+    <div class="cutscene-hud">
+      <div class="cutscene-top-row">
+        <span class="intro-stage-badge">✦ Christmas Story ✦</span>
+        <div class="cutscene-progress-track" aria-hidden="true">
+          <div id="opening-time-fill" class="cutscene-progress-fill"></div>
+        </div>
+        <button id="opening-skip-btn" class="cutscene-skip-btn" type="button">
+          ข้าม ⏭
+        </button>
+      </div>
+
+      <div class="cutscene-caption-wrap">
+        <p id="opening-caption" class="cutscene-caption" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       ระบบคัตซีนเปิดตัวก่อนเข้าเล่น (Intro Cutscene 3D POV — ด่านที่ 1 ถึง 10)
+       ===================================================================== -->
+  <div id="intro-cutscene-overlay" class="intro-cutscene-overlay" aria-hidden="true">
+    <div id="intro-canvas-host" class="cutscene-canvas-host"></div>
+    <div id="intro-vignette" class="intro-vignette" aria-hidden="true"></div>
+    <div id="intro-beam" class="intro-beam" aria-hidden="true"></div>
+    <div id="intro-flash" class="cutscene-flash" aria-hidden="true"></div>
+
+    <div class="cutscene-hud">
+      <div class="cutscene-top-row">
+        <span id="intro-stage-badge" class="intro-stage-badge">ด่านที่ 1 / 10</span>
+        <div class="cutscene-progress-track" aria-hidden="true">
+          <div id="intro-time-fill" class="cutscene-progress-fill"></div>
+        </div>
+        <button id="intro-skip-btn" class="cutscene-skip-btn" type="button">
+          ข้าม ⏭
+        </button>
+      </div>
+
+      <div class="cutscene-caption-wrap">
+        <p id="intro-caption" class="cutscene-caption is-visible" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       ฉากคัตซีนแอนิเมชัน 3 มิติ มุมมอง POV (Three.js — 30 วินาที หลังจบด่าน 10)
+       ===================================================================== -->
+  <div id="cutscene-overlay" class="cutscene-overlay" aria-hidden="true">
+    <div id="cutscene-canvas-host" class="cutscene-canvas-host"></div>
+
+    <!-- เปลือกตากะพริบตอนลืมตาบนเลื่อนหิมะและตอนสะดุ้งตื่น -->
+    <div id="cutscene-eyelids" class="cutscene-eyelids" aria-hidden="true">
+      <div class="eyelid eyelid-top"></div>
+      <div class="eyelid eyelid-bottom"></div>
+    </div>
+
+    <!-- แสงวาบเวทมนตร์ / หิมะขาวโพลน / แสงทองเชื่อมเข้าหน้าตั๋ว -->
+    <div id="cutscene-flash" class="cutscene-flash" aria-hidden="true"></div>
+
+    <!-- แถบเวลา ซับไตเติลเนื้อเรื่อง และปุ่มข้าม -->
+    <div class="cutscene-hud">
+      <div class="cutscene-top-row">
+        <div class="cutscene-progress-track" aria-hidden="true">
+          <div id="cutscene-time-fill" class="cutscene-progress-fill"></div>
+        </div>
+        <button id="cutscene-skip-btn" class="cutscene-skip-btn" type="button">
+          ข้ามฉาก ⏭
+        </button>
+      </div>
+
+      <div class="cutscene-caption-wrap">
+        <p id="cutscene-caption" class="cutscene-caption" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js (WebGL 3D Engine) พร้อม CDN สำรองอัตโนมัติ -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"
+    onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js';"
+  ></script>
+  <!-- ไฟล์ตั้งค่าข้อความอวยพรบนตั๋ว, แอนิเมชันเล่าเรื่องเปิดกล่อง, คัตซีนเปิดตัว 10 ด่าน, ฉากจบ 3D, บ้านเลี้ยงกวาง 3D และตัวเกมหลัก -->
+  <script src="config.js"></script>
+  <script src="openingStory3d.js"></script>
+  <script src="introCutscenes3d.js"></script>
+  <script src="cutscene3d.js"></script>
+  <script src="deerPet3d.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
